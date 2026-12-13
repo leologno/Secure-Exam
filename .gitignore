@@ -1,0 +1,11 @@
+instance/
+__pycache__/
+*.pyc
+.venv/
+_chrome_profile/
+_package_stage/
+*.zip
+_diag_*.py
+_shot.py
+.DS_Store
+Thumbs.db

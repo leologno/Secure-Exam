@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}
+{% block heading %}{{'Teacher workspace' if me.role=='Teacher' else 'Received papers' if me.role=='Exam Controller' else 'Attacker overview'}}{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div>
+    <h1>Hello, {{me.name.split()[0]}}</h1>
+    <p class="muted">{% if me.role=='Teacher' %}Prepare and transmit confidential examination papers.{% elif me.role=='Exam Controller' %}Review incoming papers and validate their authenticity.{% else %}Inspect intercepted cryptographic traffic in the attack lab.{% endif %}</p>
+  </div>
+  <span class="role-pill">{{me.role}}</span>
+</div>
+
+{% if me.role=='Teacher' %}
+<section class="panel upload-panel">
+  <div class="panel-title">
+    <div><h2>Send a question paper</h2><p class="muted">Each paper gets a fresh AES key and its own signature.</p></div>
+    <span class="icon-tile">{{ icon('upload',22) }}</span>
+  </div>
+  <form action="{{url_for('upload')}}" method="post" enctype="multipart/form-data" class="upload-form">
+    <label class="dropzone" id="dropzone">
+      <input type="file" name="paper" id="fileInput" required>
+      <span class="upload-icon">{{ icon('upload',24) }}</span>
+      <b id="fileName">Choose a file or drag it here</b>
+      <small id="fileHint">PDF, DOCX, TXT or any file · Maximum 20 MB</small>
+    </label>
+    <label class="field receiver-label">Send securely to
+      <select name="receiver" required><option value="">Select exam controller</option>{% for u,v in users.items() if v.role=='Exam Controller' %}<option value="{{u}}">{{v.name}} · {{u}}</option>{% endfor %}</select>
+    </label>
+    <button class="btn primary" type="submit"><span>Encrypt and transmit</span>{{ icon('arrow',16) }}</button>
+  </form>
+  <ol class="crypto-flow" aria-label="Pipeline"><li>SHA-256</li><li>ElGamal signature</li><li>AES-GCM</li><li>RSA key wrap</li></ol>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-title">
+    <div><h2>{{'Transmission history' if me.role=='Teacher' else 'Paper inbox' if me.role=='Exam Controller' else 'Intercepted papers'}}</h2><p class="muted">{{'Papers you have sent' if me.role=='Teacher' else 'Papers sent to your account' if me.role=='Exam Controller' else 'Traffic available to inspect'}}</p></div>
+    <span class="count-pill">{{papers|length}} {{'record' if papers|length==1 else 'records'}}</span>
+  </div>
+  {% if papers %}
+  <div class="table-wrap">
+    <table class="stack">
+      <thead><tr><th>Document</th><th>{{'Recipient' if me.role=='Teacher' else 'Sender'}}</th><th>Date</th><th>Status</th>{% if me.role=='Exam Controller' %}<th>Action</th>{% endif %}</tr></thead>
+      <tbody>{% for p in papers %}
+        <tr>
+          <td data-label="Document"><div class="doc-cell"><span class="file-icon">{{ icon('file',18) }}</span><span class="doc-meta"><b>{{p.filename}}</b><small>{{p.bytes|filesizeformat}} · AES-GCM</small>
+            {% if me.role=='Teacher' %}<details class="packet-details"><summary>Cryptographic trace</summary><small class="mono">SHA-256: {{p.hash[:24]}}…<br>ElGamal r: {{p.signature.r[:16]}}…<br>RSA key blocks: {{p.encrypted_key.blocks|length}}</small></details>{% endif %}</span></div></td>
+          <td data-label="{{'Recipient' if me.role=='Teacher' else 'Sender'}}">{{users.get(p.receiver,{}).get('name','Controller') if me.role=='Teacher' else p.sender_name}}</td>
+          <td data-label="Date">{{p.created|int|timestamp}}</td>
+          <td data-label="Status"><span class="status {{(p.status or 'Encrypted')|lower}}">{{p.status or 'Encrypted'}}</span></td>
+          {% if me.role=='Exam Controller' %}<td data-label="Action"><div class="actions"><a class="btn soft sm" href="{{url_for('verify',pid=p.id)}}">{{ icon('shield',15) }}Verify</a><a class="btn ghost-l sm" href="{{url_for('open_paper',pid=p.id)}}" target="_blank" rel="noopener">Open {{ icon('external',14) }}</a></div></td>{% endif %}
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><span class="empty-ic">{{ icon('inbox',28) }}</span><b>No papers yet</b><p>{{'Upload your first question paper to begin a secure transmission.' if me.role=='Teacher' else 'Papers sent to your account will appear here.'}}</p></div>
+  {% endif %}
+</section>
+{% if me.role=='Attacker' %}<a class="btn primary" href="{{url_for('attacker')}}">Open attack lab {{ icon('arrow',16) }}</a>{% endif %}
+{% endblock %}

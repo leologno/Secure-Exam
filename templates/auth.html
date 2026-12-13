@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}
+{% block title %}{{'Create account' if mode=='register' else 'Sign in'}} · SecureExam{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-aside">
+    <h1>{{'Build your secure workspace.' if mode=='register' else 'Welcome back.'}}</h1>
+    <p>Protected exam-paper delivery, cryptographic verification and a controlled security evaluation.</p>
+    <ul class="auth-points">
+      <li>{{ icon('check',16) }}Custom RSA with Miller–Rabin</li>
+      <li>{{ icon('check',16) }}AES-GCM authenticated encryption</li>
+      <li>{{ icon('check',16) }}ElGamal digital signatures</li>
+    </ul>
+  </div>
+  <form class="auth-card" method="post">
+    <h2>{{'Create account' if mode=='register' else 'Sign in'}}</h2>
+    <p class="muted">{{'Registering generates your cryptographic keys.' if mode=='register' else 'Enter your credentials to continue.'}}</p>
+    {% if mode=='register' %}<label class="field">Full name<input name="name" placeholder="e.g. Dr. Rahman" required autocomplete="name"></label>{% endif %}
+    <label class="field">Username<input name="username" placeholder="Choose a username" required autocomplete="username" autocapitalize="none"></label>
+    <label class="field">Password<input type="password" name="password" placeholder="At least 6 characters" required autocomplete="{{'new-password' if mode=='register' else 'current-password'}}"></label>
+    {% if mode=='register' %}
+    <label class="field">Account role<select name="role" required>
+      <option value="Teacher">Teacher</option>
+      <option value="Exam Controller">Exam Controller · 2048-bit RSA</option>
+      <option value="Test Controller (weak 48-bit)">Test Controller · weak 48-bit RSA (lab only)</option>
+      <option value="Attacker">Attacker</option>
+    </select></label>
+    <p class="hint">{{ icon('info',16) }}<span>Key generation runs during registration and can take a few seconds. Teacher accounts also receive ElGamal signing keys.</span></p>
+    {% endif %}
+    <button class="btn primary full" type="submit"><span>{{'Create account' if mode=='register' else 'Sign in'}}</span>{{ icon('arrow',16) }}</button>
+    <p class="auth-switch">{{'Already registered?' if mode=='register' else 'New to SecureExam?'}} <a href="{{url_for('login' if mode=='register' else 'register')}}">{{'Sign in' if mode=='register' else 'Create an account'}}</a></p>
+  </form>
+</section>
+{% endblock %}

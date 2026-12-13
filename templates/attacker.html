@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}
+{% block heading %}Security evaluation lab{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><h1>Can you break it?</h1><p class="muted">Simulate a third-party attacker using intercepted public values only.</p></div>
+  <span class="role-pill danger">Attacker mode</span>
+</div>
+<div class="notice">{{ icon('alert',20) }}<div><b>Controlled demonstration</b><p>The weak-key exercise generates a separate 48-bit RSA target so the attack can run end to end. The real-key exercise attempts trial division for up to 60 seconds.</p></div></div>
+
+<section class="panel">
+  <div class="panel-title"><div><h2>Choose a paper to inspect</h2><p class="muted">Intercepted transmissions</p></div></div>
+  {% if papers %}
+  <div class="table-wrap">
+    <table class="stack">
+      <thead><tr><th>Document</th><th>From</th><th>Encrypted paper</th><th>Controller key</th><th>Lab action</th></tr></thead>
+      <tbody>{% for p in papers %}
+        <tr>
+          <td data-label="Document"><b>{{p.filename}}</b><small class="block mono">{{p.id}}</small></td>
+          <td data-label="From">{{p.sender_name}}</td>
+          <td data-label="Encrypted paper"><code class="inline">{{p.ciphertext[:22]}}…</code></td>
+          <td data-label="Controller key"><code class="inline">{{p.receiver_public.n[:18]}}…</code><small class="block">{{p.receiver_public.n|length*4}}-bit approx.</small></td>
+          <td data-label="Lab action">
+            <div class="actions">
+              <form method="post" action="{{url_for('attack',pid=p.id)}}" class="actions"><button class="mini-btn" name="mode" value="weak">{{ icon('unlock',14) }}Break weak key</button><button class="mini-btn secondary" name="mode" value="real">{{ icon('key',14) }}Test real key</button></form>
+              <form method="post" action="{{url_for('tamper',pid=p.id)}}"><button class="mini-btn danger-btn">{{ icon('bolt',14) }}Tamper</button></form>
+            </div>
+            <details class="packet-details"><summary>Inspect intercepted values</summary><pre>{{ {'encrypted_paper':p.ciphertext,'encrypted_aes_key':p.encrypted_key,'controller_public_key':p.receiver_public}|tojson(indent=2) }}</pre></details>
+          </td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><span class="empty-ic">{{ icon('target',28) }}</span><b>No intercepted traffic</b><p>Ask a teacher account to send a paper to a controller first.</p></div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-title"><div><h2>How the attack works</h2><p class="muted">Four stages of RSA factorization</p></div></div>
+  <ol class="attack-steps">
+    <li><span class="step-n">1</span><strong>Intercept</strong><small>Encrypted paper, encrypted AES key and public (n, e).</small></li>
+    <li><span class="step-n">2</span><strong>Factor n</strong><small>Trial division searches for prime factors p and q.</small></li>
+    <li><span class="step-n">3</span><strong>Recover d</strong><small>Compute φ(n), then the modular inverse of e.</small></li>
+    <li><span class="step-n">4</span><strong>Read paper</strong><small>Recover the AES key and decrypt the sample.</small></li>
+  </ol>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="hero-tag">Cryptography lab project</p>
+    <h1>Exam papers that stay <span class="accent">secret</span> and provably unaltered.</h1>
+    <p class="lead">Teachers encrypt and sign each paper. Controllers verify it before opening. An attack lab shows why key size matters.</p>
+    <div class="hero-actions">
+      <a class="btn primary lg" href="{{url_for('register')}}">Create workspace {{ icon('arrow',16) }}</a>
+      <a class="btn ghost lg" href="{{url_for('login')}}">Sign in</a>
+    </div>
+    <ul class="chips" aria-label="Algorithms used"><li>AES-GCM</li><li>RSA with CRT</li><li>Miller–Rabin</li><li>ElGamal</li><li>SHA-256</li></ul>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="orb"></div>
+    <div class="security-card">
+      <div class="sc-head"><span class="live-dot"></span>Secure transmission<span class="sc-lock">{{ icon('lock',16) }}</span></div>
+      <div class="sc-file"><span class="file-icon">{{ icon('file',20) }}</span><div><h3>Exam_Paper.pdf</h3><p>Confidential document</p></div></div>
+      <div class="progress"><span></span></div>
+      <ul class="sc-steps">
+        <li>{{ icon('hash',16) }}<span>SHA-256 fingerprint</span><small>Generated</small></li>
+        <li>{{ icon('signature',16) }}<span>ElGamal signature</span><small>Signed</small></li>
+        <li>{{ icon('lock',16) }}<span>AES and RSA encryption</span><small>Protected</small></li>
+      </ul>
+      <div class="sc-cipher">8f3a·91c2·e07b·44d9·b1a6·2c58</div>
+    </div>
+  </div>
+</section>
+<section class="features">
+  <article><span class="f-ic">{{ icon('lock',20) }}</span><h3>Confidentiality</h3><p>A fresh AES key per paper, wrapped with the controller's RSA key.</p></article>
+  <article><span class="f-ic">{{ icon('hash',20) }}</span><h3>Integrity</h3><p>A SHA-256 fingerprint plus the GCM authentication tag catch any change.</p></article>
+  <article><span class="f-ic">{{ icon('signature',20) }}</span><h3>Authenticity</h3><p>ElGamal signatures prove which teacher sent the paper.</p></article>
+  <article><span class="f-ic">{{ icon('target',20) }}</span><h3>Evaluation</h3><p>Factor a weak 48-bit key, then try the real 2048-bit one.</p></article>
+</section>
+{% endblock %}

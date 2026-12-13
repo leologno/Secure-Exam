@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}
+{% block heading %}Attack results{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><h1>Attack report</h1><p class="muted">Observed output from the selected factorization exercise.</p></div>
+  <span class="status big {{'tampered' if result.success else 'verified'}}">{{'Broken' if result.success else 'Resisted'}}</span>
+</div>
+<section class="panel">
+  <div class="panel-title"><div><h2>{{'RSA modulus factored' if result.success else 'RSA modulus not factored'}}</h2><p class="muted">{{result.mode}}</p></div></div>
+  <div class="result-grid">
+    <div><small>Modulus size</small><b>{{result.bits}} bits</b></div>
+    <div><small>Elapsed time</small><b>{{result.seconds}} s</b></div>
+    <div><small>Result</small><b>{{'Broken' if result.success else 'Secure in test window'}}</b></div>
+  </div>
+  {% if result.success %}
+  <div class="result-block">
+    <h3>Recovered values</h3>
+    {% for lbl,key,val in [('p','p',result.p),('q','q',result.q),('Private exponent d','d',result.d),('Recovered AES key','aes',result.aes)] %}
+    <div class="rv"><div class="rv-head"><label for="rv-{{key}}">{{lbl}}</label><button type="button" class="copy" data-copy="rv-{{key}}">Copy</button></div><code id="rv-{{key}}">{{val}}</code></div>
+    {% endfor %}
+    {% if result.auth_failed %}
+    <div class="notice">{{ icon('alert',20) }}<div><b>Ciphertext authentication failed</b><p>The recovered AES key is valid, but the authentication tag does not match the stored ciphertext. Open a paper that has not been tampered, or send a new paper to the weak Test Controller.</p></div></div>
+    {% else %}
+    <div class="rv"><div class="rv-head"><label for="rv-paper">Recovered paper</label></div><pre id="rv-paper">{{result.paper}}</pre></div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="notice">{{ icon('info',20) }}<div><b>{{result.message}}</b><p>{{result.estimate}}</p></div></div>
+  {% endif %}
+  {% if result.note %}<p class="muted">{{result.note}}</p>{% endif %}
+  <a class="btn primary" href="{{url_for('attacker')}}">Back to attack lab</a>
+</section>
+{% endblock %}

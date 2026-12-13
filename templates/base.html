@@ -1,0 +1,50 @@
+{% from "_icons.html" import icon %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d1a2d">
+<title>{% block title %}SecureExam{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1a2d'/%3E%3Cpath d='M16 6 8 9v6.5c0 4.7 3.3 8.3 8 10 4.7-1.7 8-5.3 8-10V9z' fill='none' stroke='%2355d6b0' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body class="{{ 'app' if me else 'public' }}">
+<a class="skip" href="#main">Skip to content</a>
+{% if me %}
+<div class="scrim" data-nav-close></div>
+<aside class="sidebar" id="sidebar" aria-label="Primary">
+  <div class="sidebar-head">
+    <a class="brand" href="{{url_for('dashboard')}}"><span class="brand-mark">{{ icon('shield',20) }}</span><span class="brand-name">Secure<em>Exam</em></span></a>
+    <button class="icon-btn only-mobile" type="button" data-nav-close aria-label="Close menu">{{ icon('close') }}</button>
+  </div>
+  <nav class="nav">
+    <a class="nav-item {% if request.endpoint=='dashboard' %}active{% endif %}" href="{{url_for('dashboard')}}" {% if request.endpoint=='dashboard' %}aria-current="page"{% endif %}>{{ icon('grid') }}<span>Dashboard</span></a>
+    {% if me.role=='Attacker' %}<a class="nav-item {% if request.endpoint in ('attacker','attack') %}active{% endif %}" href="{{url_for('attacker')}}" {% if request.endpoint in ('attacker','attack') %}aria-current="page"{% endif %}>{{ icon('target') }}<span>Attack lab</span></a>{% endif %}
+  </nav>
+  <div class="side-bottom">
+    <div class="profile"><div class="avatar">{{me.name[:1]|upper}}</div><div class="profile-text"><b>{{me.name}}</b><small>{{me.role}}</small></div></div>
+    <a class="nav-item" href="{{url_for('logout')}}">{{ icon('logout') }}<span>Sign out</span></a>
+  </div>
+</aside>
+{% endif %}
+{% if not me %}<header class="pub-header"><a class="brand" href="/"><span class="brand-mark">{{ icon('shield',20) }}</span><span class="brand-name">Secure<em>Exam</em></span></a><nav class="pub-nav"><a href="{{url_for('login')}}">Sign in</a><a class="btn primary sm" href="{{url_for('register')}}">Create account</a></nav></header>{% endif %}
+<main id="main" class="{% if me %}main-with-sidebar{% else %}main-public{% endif %}">
+{% if me %}
+<header class="topbar">
+  <button class="icon-btn only-mobile" type="button" data-nav-open aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+  <h2 class="topbar-title">{% block heading %}Dashboard{% endblock %}</h2>
+  <div class="top-right"><span class="secure-pill"><i></i>Protected session</span><div class="avatar small" title="{{me.name}}">{{me.name[:1]|upper}}</div></div>
+</header>
+{% endif %}
+<div class="page">
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap" role="status">{% for category,message in messages %}<div class="flash {{category}}">{% if category=='success' %}{{ icon('check') }}{% elif category=='error' %}{{ icon('alert') }}{% else %}{{ icon('info') }}{% endif %}<span>{{message}}</span><button class="flash-x" type="button" aria-label="Dismiss">{{ icon('close',16) }}</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</div>
+<footer class="footer"><span>SecureExam, a cryptography lab demonstration</span><span>© {{year}}</span></footer>
+</main>
+<script src="{{url_for('static',filename='app.js')}}"></script>
+</body>
+</html>
